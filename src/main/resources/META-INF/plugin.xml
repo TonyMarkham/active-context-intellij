@@ -1,0 +1,63 @@
+<idea-plugin>
+    <id>com.onlineentity.active-context</id>
+    <name>Active Context</name>
+    <vendor email="tony@onlineentity.co.uk" url="https://onlineentity.co.uk">OnlineEntity</vendor>
+
+    <description><![CDATA[
+    <p>Exposes the active editor's file path and selected text via a REST API for integration with external tools and automation scripts.</p>
+    
+    <p>Features:</p>
+    <ul>
+        <li>REST API endpoint at <code>http://localhost:3000/context</code> (configurable port)</li>
+        <li>Returns JSON with current file path and selected text</li>
+        <li>Perfect for AI tools, external scripts, and automation workflows</li>
+        <li>Configurable server port in IDE settings</li>
+        <li>Manual server restart and port scanning tools</li>
+        <li>Port conflict detection with automatic alternatives</li>
+    </ul>
+    
+    <p>Usage: <code>curl http://localhost:3000/context</code></p>
+    ]]></description>
+
+    <!-- Supported IntelliJ Platform versions -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <applicationListeners>
+        <listener class="com.onlineentity.activecontext.listener.EditorContextListener"
+                  topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"/>
+    </applicationListeners>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.onlineentity.activecontext.service.ActiveContextService"/>
+        <applicationService serviceImplementation="com.onlineentity.activecontext.service.ActiveContextSettings"/>
+        <applicationConfigurable 
+            parentId="tools" 
+            instance="com.onlineentity.activecontext.settings.ActiveContextConfigurable"
+            id="com.onlineentity.activecontext.settings" 
+            displayName="Active Context"/>
+        <notificationGroup id="Active Context" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="ActiveContext.Menu" text="Active Context" popup="true" description="Active Context plugin actions">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            
+            <action id="ActiveContext.RestartServer" 
+                    class="com.onlineentity.activecontext.action.RestartServerAction" 
+                    text="Restart Server"
+                    description="Restart the Active Context REST API server"/>
+                    
+            <action id="ActiveContext.ScanPorts" 
+                    class="com.onlineentity.activecontext.action.ScanAvailablePortsAction" 
+                    text="Scan Available Ports"
+                    description="Scan for available ports that can be used by the Active Context server"/>
+                    
+            <separator/>
+            
+            <action id="ActiveContext.OpenSettings" 
+                    class="com.onlineentity.activecontext.action.OpenSettingsAction" 
+                    text="Open Settings"
+                    description="Open Active Context settings to configure the server port"/>
+        </group>
+    </actions>
+</idea-plugin>
